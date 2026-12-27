@@ -362,4 +362,9 @@ button.sticker { padding: 0; } button.sticker:active { transform: scale(.95); }
   .quiz .sheet:not(:has(.head)) > .stage .art > svg.cardart { top: auto; height: auto; aspect-ratio: 240 / 150; }      /* the drawing stands on the ground, the sky fills the rest */
 }
 
+/* first steps: the mosaic is what must be seen, so no veil while a tap is expected */
+.lesson.act .spot { box-shadow: 0 0 0 4px #FFD66B, 0 0 0 8px rgba(20, 22, 66, .45); animation: pick 1.1s ease-in-out infinite; }
+@keyframes pick { 50% { transform: scale(1.06); } }
+#sky.calm .glint { display: none; }
+
 #bShare.copied { background: #2FAE7B; color: #fff; }

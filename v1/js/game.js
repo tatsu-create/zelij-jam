@@ -90,7 +90,7 @@
       for (const b of this.actors) if (b.state === 'queue' && b.col === i) { b.row--; b.late = .05 + b.row * .05; }
       this.h.sound('hop', a.c); this.h.word(a.c, a.px, a.py - a.size * 1.75, a.word);
       if (a.clay) { a.clay = false; a.word = false; a.flash = 1; this.s.spark(this.at(a, .8), [COLORS[a.c], '#FFFFFF'], 10, 4, .16, .5); }
-      this.schedule(log);
+      this.schedule(log); if (!log.length) this.h.waits(a);
       const waiting = this.g.seats.length;
       if (this.g.lost) { this.state = 'losing'; this.finishAt = this.lastLand() + .55; }
       else if (this.g.won) { this.state = 'winning'; this.finishAt = this.lastLand() + .12; }
@@ -217,7 +217,8 @@
           if (a.late > 0) { a.late -= dt; continue; }
           const q = this.spot(a.col, a.row), d = Math.hypot(q.x - a.px, q.y - a.py);
           a.px += (q.x - a.px) * k; a.py += (q.y - a.py) * k; a.size += (q.size - a.size) * k;
-          a.lift = Math.min(d * .5, this.fs * .28) + (a.call > 0 ? Math.abs(Math.sin(a.call * 12)) * this.fs * .22 : 0);
+          const eager = this.coach && !this.calm && !a.row && this.state === 'play' && !a.clay && !this.events.length && this.g.awake(a.f) && (this.g.open[a.c] || []).length;      /* first levels: those who can lay a tile now hop on the spot */
+          a.lift = Math.min(d * .5, this.fs * .28) + (eager ? Math.pow(Math.abs(Math.sin(this.now * 3.4)), 1.4) * this.fs * .20 : 0) + (a.call > 0 ? Math.abs(Math.sin(a.call * 12)) * this.fs * .22 : 0);
         } else if (a.state === 'hop') {
           a.t += dt / HOP; const t = Math.min(1, a.t), q = this.seatSpot(a.seat);
           a.px = lerp(a.x0, q.x, t); a.py = lerp(a.y0, q.y, t); a.size = lerp(a.s0, this.fs, t); a.lift = this.fs * 1.5 * 4 * t * (1 - t) + this.fs * .12 * t;

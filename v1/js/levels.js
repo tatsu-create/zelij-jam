@@ -19,7 +19,7 @@
      sleep: number of sleeping fennecs; win: share of games a casual player should win at the first try. */
   const LEVELS = [
     /* Algiers */
-    { make: () => nested(8, [1, .765, .586, .448, .343], 'square'), frame: 'square', colors: 'ywbwb', cols: 3, size: [4, 8], wait: 0, win: 1, seed: 1 },
+    { make: () => nested(8, [1, .765, .586, .448, .343], 'square'), frame: 'square', colors: 'yrbrb', cols: 3, size: [4, 8], wait: 0, win: 1, seed: 1 },
     { make: () => khatem(2, true), frame: 'square', colors: 'ybbgwy', cols: 3, size: [6, 10], wait: .15, win: .97, seed: 1 },
     { make: () => rosette(8, { a1: .46, k: 3, split: 1, saw: 2 }), frame: 'circle', colors: 'yybwgby', cols: 4, size: [5, 10], wait: .2, win: .92, seed: 1 },
     /* Oran */

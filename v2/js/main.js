@@ -54,7 +54,9 @@
       const ui = this.ui;
       return {
         ready: () => this.onReady(), progress: (a, b) => ui.progress(a, b), sound: (n, v, w) => this.sound(n, v, w),
-        word: (c, x, y, read) => { const k = this.s.seen[c] = (this.s.seen[c] || 0) + 1; ui.word(c, x, y, read || k <= 6 || k % 5 === 0); this.speak(C.COLOR_WORDS[c].id); if (read) this.sound('glaze'); this.buzz(8); this.taps++; this.idle = 0; if (this.pointing) { this.pointing = false; ui.hand(); } if (this.advised) { this.advised = false; ui.tip(); ui.hand(); } if (ui.talk && ui.talk.classList.contains('act')) ui.endLesson('next'); if (this.tipOnTap) { this.tipOnTap = false; ui.tip(); } },
+        word: (c, x, y, read) => { const k = this.s.seen[c] = (this.s.seen[c] || 0) + 1; if (!this.novice()) { ui.word(c, x, y, read || k <= 6 || k % 5 === 0); this.speak(C.COLOR_WORDS[c].id); } if (read) this.sound('glaze'); this.buzz(8); this.taps++; this.idle = 0; if (this.pointing) { this.pointing = false; ui.hand(); } if (this.advised) { this.advised = false; ui.tip(); ui.hand(); } if (ui.talk && ui.talk.classList.contains('act')) ui.endLesson('next'); if (this.tipOnTap) { this.tipOnTap = false; ui.tip(); } },
+        /* the colour has no place yet: said twice, in the first levels */
+        waits: a => { const k = this.s.known; if (this.mode !== 'level' || this.i > 5 || this.touring || (k.waits || 0) > 1) return; k.waits = (k.waits || 0) + 1; this.save(); setTimeout(() => { if (this.screen === 'play' && !ui.sheet && this.play.state === 'play') ui.tip(ui.say(C.GUIDE.waits), 3600); }, 500); },
         praise: k => { ui.cheer(one(k > 3 ? ['waer', 'hayel'] : k > 2 ? ['chbab', 'hayel'] : ['mlih', 'zid']), this.play.panelY + this.play.S * .2); },
         sky: (x, y) => this.sky(x, y), touch: () => { this.idle = Math.min(this.idle, 2); },
         streak: k => { ui.cheer(one(k > 4 ? ['waer', 'hayel'] : ['zid', 'chbab', 'hayel']), this.play.panelY, false, undefined, `${k} ${ui.t('streak')}`); this.sound('streak', Math.min(k, 8)); this.buzz([15, 30, 15]); },
@@ -99,14 +101,14 @@
       const helps = HELPS.filter(h => index >= h.at).map(h => ({ ...h, free: this.s.free[h.id] })); this.helps = helps;
       this.ui.hud(title, sub, helps, index >= 6);
       this.audio.setMood(o.city.id); this.screen = 'play'; this.warned = false; this.taps = 0; this.idle = 0; this.tipOnTap = false; this.now = o;
-      this.play.start(o); this.place(); this.finds(); this.ui.unhide();
+      this.play.start(o); this.play.coach = this.mode === 'level' && index < 3; this.place(); this.finds(); this.ui.unhide();
     }
     /* the colours of the sky and of the ground band, for style.css */
     paint(look) {
       const v = look.view, [x, b, k] = v ? v.sun : []; if (!v) return `--wa:${look.main}`;
       return v.sky.map((c, i) => `--v${i}:${c}`).concat(v.ground.map((c, i) => `--g${i}:${c}`), `--ray:${v.ray}`, `--sx:calc(${x}% + var(--u) * ${k / 2})`, `--sy:${(b + k / 2).toFixed(3)}`, `--wa:${look.main}`, `--wb:${look.seat[0]}`).join(';');
     }
-    finds() { this.ui.finds(this.s.found[this.stop.id] || [], Object.keys(this.stop.secrets).length); }
+    finds() { this.ui.finds(this.s.found[this.stop.id] || [], Object.keys(this.stop.secrets).length); const n = this.novice(); if (n) $('#finds').hidden = true; $('#sky').classList.toggle('calm', n); }
     cityText(k) { return this.ui.t(k).replace('{city}', this.ui.say(this.stop.name)); }
     /* the counter was touched: everything still hidden sparkles and moves */
     seek() { const n = Object.keys(this.stop.secrets).length - (this.s.found[this.stop.id] || []).length; this.sound('found'); if (!n) return this.ui.tip(this.cityText('allFound'), 2600); this.ui.seek(4200); this.ui.tip(this.ui.say(C.GUIDE.left).replace('{n}', n), 3800); }
@@ -161,11 +163,11 @@
         setTimeout(() => { if (!live()) return; if (this.pointing) { this.pointing = false; ui.hand(); } if (!ui.tipEl && !ui.sheet && this.play.state === 'play') ui.tip(ui.say(walk), 5000); }, 7200); return; }
       this.touring = true; const list = again ? G.lesson.concat(G.lesson2) : G.start;
       for (let n = 0; n < list.length && live(); n++) {
-        const q = list[n]; if (q.act) { const c = this.goodColumn(), a = c >= 0 && this.play.byId[this.play.g.cols[c][0].id]; if (a) ui.hand(a.px + a.size * .20, a.py - a.size * .30); }
-        const go = await ui.lesson(q.t, this.zone(q.at), { act: q.act, n: n + 1, of: again ? list.length : 0 }); ui.hand(); if (!live()) return; if (go === 'skip') break;
+        const q = list[n], c = q.step === undefined ? this.goodColumn() : this.coachColumn(q.step); if (q.step !== undefined && c < 0) continue; if (q.act) { const a = c >= 0 && this.play.byId[this.play.g.cols[c][0].id]; if (a) ui.hand(a.px + a.size * .20, a.py - a.size * .30); }
+        const go = await ui.lesson(this.tilesIn(q.t, c), this.zone(q.at, c), { act: q.act, n: n + 1, of: again ? list.length : 0 }); ui.hand(); if (!live()) return; if (go === 'skip') break;
         if (q.act) { await new Promise(r => setTimeout(r, 350)); for (let z = 0; z < 60 && live() && still(); z++) await new Promise(r => setTimeout(r, 100)); }
       }
-      if (live()) { this.touring = false; this.idle = 0; }
+      if (live()) { this.touring = false; this.idle = 0; if (!again && this.play.state === 'play') ui.tip(ui.say(G.after), 5200); }
     }
     /* a point on a thing of the scenery that neither the mosaic nor the counters hide */
     inSight() {
@@ -174,10 +176,10 @@
       return null;
     }
     /* where the light goes: [x, y, w, h] */
-    zone(at) {
+    zone(at, col) {
       const p = this.play, heads = p.actors.filter(a => a.state === 'queue' && a.row === 0), round = (as, up, dn, m) => { const x0 = Math.min(...as.map(a => a.px - a.size * m)), x1 = Math.max(...as.map(a => a.px + a.size * m)), y0 = Math.min(...as.map(a => a.py - a.size * up)), y1 = Math.max(...as.map(a => a.py + a.size * dn)); return [x0, y0, x1 - x0, y1 - y0]; };
       if (at === 'front' && heads.length) return round(heads, 1.75, .3, .62);
-      if (at === 'good') { const c = this.goodColumn(), a = c >= 0 && p.byId[p.g.cols[c][0].id]; if (a) return round([a], 1.8, .3, .66); }
+      if (at === 'good') { const c = col === undefined ? this.goodColumn() : col, a = c >= 0 && p.byId[p.g.cols[c][0].id]; if (a) return round([a], 1.8, .3, .66); }
       if (at === 'queue') { const q = p.actors.filter(a => a.state === 'queue' && a.row < 3); if (q.length) { const b = round(q, 1.75, .3, .62); b[3] = Math.min(b[3], $('#app').clientHeight - b[1] - 8); return b; } }
       if (at === 'seats') { const xs = p.seats.map((q, k) => p.seatSpot(k).x); return [Math.min(...xs) - p.fs * .62, p.seatY - p.fs * .5, Math.max(...xs) - Math.min(...xs) + p.fs * 1.24, p.fs * 1.05]; }
       if (at === 'bar' || at === 'purse') { const b = $('#app').getBoundingClientRect(), r = (at === 'bar' ? $('#lv').parentNode : $('#hud .purse')).getBoundingClientRect(); return [r.left - b.left - 4, r.top - b.top - 4, r.width + 8, r.height + 8]; }
@@ -201,6 +203,17 @@
       if (busy || (this.taps >= 1 && this.idle < 5)) { this.ui.hand(); return; }
       const c = this.goodColumn(), a = c >= 0 && p.byId[p.g.cols[c][0].id]; if (a) this.ui.hand(a.px + a.size * .20, a.py - a.size * .30); else this.ui.hand();
     }
+    /* the three taps of the first mosaic: lay (0), wait on a star (1), open places for the one who waits (2). Returns a column or -1 */
+    coachColumn(step) {
+      const g = this.play.g, fits = f => (g.open[f.c] || []).length, cols = g.cols.map((c, i) => i).filter(i => g.canTap(i));
+      if (step === 1) return cols.filter(i => !fits(g.cols[i][0]) && !g.seats.length).sort((a, b) => g.cols[b][0].n - g.cols[a][0].n)[0] ?? -1;
+      if (step === 2) return cols.find(i => { if (!g.seats.length || !fits(g.cols[i][0])) return false; const t = g.clone(), log = [], who = g.seats.map(f => f.id); t.tap(i, log); return log.some(q => who.includes(q[0].id)); }) ?? -1;
+      return this.goodColumn();
+    }
+    /* {n} = how many tiles this one carries */
+    tilesIn(t, c) { const f = c >= 0 && this.play.g.cols[c][0]; return f ? Object.fromEntries(Object.entries(t).map(([l, x]) => [l, x.replace('{n}', f.n)])) : t; }
+    /* the very first mosaic of a new player: only the game itself, no words and no extras */
+    novice() { return this.mode === 'level' && this.i === 0 && this.s.lv === 0; }
     /* the next move of the hidden winning game when it is still possible */
     goodColumn() {
       const g = this.play.g; for (const id of this.now.puzzle.order) { const c = g.cols.findIndex(q => q[0] && q[0].id === id); if (c >= 0) return g.canTap(c) ? c : this.play.advice(); if (g.cols.some(q => q.some(f => f.id === id))) break; }

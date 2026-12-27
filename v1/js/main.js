@@ -50,7 +50,9 @@
       const ui = this.ui;
       return {
         ready: () => this.onReady(), progress: (a, b) => ui.progress(a, b), sound: (n, v) => this.sound(n, v),
-        word: (c, x, y, read) => { const k = this.s.seen[c] = (this.s.seen[c] || 0) + 1; ui.word(c, x, y, read || k <= 6 || k % 5 === 0); this.speak(C.COLOR_WORDS[c].id); if (read) this.sound('glaze'); this.buzz(8); this.taps++; this.idle = 0; if (this.tipOnTap) { this.tipOnTap = false; ui.tip(); } },
+        word: (c, x, y, read) => { const k = this.s.seen[c] = (this.s.seen[c] || 0) + 1; if (!this.novice()) { ui.word(c, x, y, read || k <= 6 || k % 5 === 0); this.speak(C.COLOR_WORDS[c].id); } if (read) this.sound('glaze'); this.buzz(8); this.taps++; this.idle = 0; if (this.tipOnTap) { this.tipOnTap = false; ui.tip(); } },
+        /* the colour has no place yet: said twice, in the first levels */
+        waits: a => { const k = this.s.known; if (this.mode !== 'level' || this.i > 5 || this.touring || (k.waits || 0) > 1) return; k.waits = (k.waits || 0) + 1; this.save(); setTimeout(() => { if (this.screen === 'play' && !ui.sheet && this.play.state === 'play') ui.tip(ui.t('waits'), 3600); }, 500); },
         praise: k => { ui.cheer(one(k > 3 ? ['waer', 'hayel'] : k > 2 ? ['chbab', 'hayel'] : ['mlih', 'zid']), this.play.panelY + this.play.S * .2); },
         danger: on => { ui.alert(on); if (on) { this.sound('danger'); this.buzz([30, 60, 30]); if (!this.warned) { this.warned = true; ui.cheer('rodbalek', this.play.panelY + this.play.S * .25); } } },
         bad: k => { this.buzz(20); ui.tip(ui.t(k === 'sleep' ? 'sleepTip' : 'rowTip'), 2200); },
@@ -89,11 +91,11 @@
     begin(o, title, sub, index) {
       this.stop = o.city; const look = o.city.look;
       document.documentElement.style.setProperty('--main', look.main); const sky = $('#sky'); sky.style.background = `linear-gradient(${look.sky[0]}, ${look.sky[1]} 46%)`; sky.innerHTML = A.skyline(o.city.id);
-      this.ui.leaveMap(); this.ui.close(); this.ui.fx.innerHTML = ''; this.ui.alert(false); this.ui.tip(); this.ui.hand();
+      this.touring = false; this.ui.leaveMap(); this.ui.close(); this.ui.fx.innerHTML = ''; this.ui.alert(false); this.ui.tip(); this.ui.hand();
       const helps = HELPS.filter(h => index >= h.at).map(h => ({ ...h, free: this.s.free[h.id] })); this.helps = helps;
       this.ui.hud(title, sub, helps, index >= 6);
       this.audio.setMood(o.city.id); this.screen = 'play'; this.warned = false; this.taps = 0; this.idle = 0; this.tipOnTap = false; this.now = o;
-      this.play.start(o); this.place();
+      this.play.start(o); this.play.coach = this.mode === 'level' && index < 3; this.place();
     }
     /* prepares level i; `hold` keeps it still behind a sheet */
     level(i, hold) {
@@ -127,18 +129,38 @@
     onReady() {
       const t = k => this.ui.t(k);
       if (this.mode !== 'level') return;
-      if (this.i === 0) this.ui.tip(t('tapFennec'));
+      if (this.i === 0) { this.step = 0; this.told = -1; this.touring = true; }
       else if (this.i === 6) { this.ui.tip(t('wordsTip')); this.tipOnTap = true; }
       else if (this.i === 9) { this.ui.tip(t('sleepTip')); this.tipOnTap = true; }
     }
     tutor(dt) {
       const p = this.play; if (this.mode !== 'level' || this.i > 1 || p.state !== 'play') { this.ui.hand(); return; }
       this.idle += dt; const busy = p.events.length || p.s.flights.length;
-      if (this.i === 0 && this.taps !== this.told) { this.told = this.taps; if (this.taps === 1) this.ui.tip(this.ui.t('throws'), 5200); else if (this.taps === 2) this.ui.tip(this.ui.t('nice'), 3600); else if (this.taps > 2) this.ui.tip(); }
+      /* the first mosaic: three taps, one short line each */
+      if (this.i === 0 && this.touring) {
+        if (this.taps !== this.told && this.told >= 0) { this.told = -1; this.step++; this.ui.tip(); }
+        if (busy) { this.ui.hand(); return; }
+        if (this.told < 0) {
+          while (this.step < 3 && this.coachColumn(this.step) < 0) this.step++;
+          if (this.step > 2) { this.touring = false; this.idle = 0; this.ui.tip(this.ui.t('nice'), 5200); return; }
+          this.told = this.taps; this.ui.tip(this.ui.t(['tapFennec', 'waitFirst', 'throws'][this.step]).replace('{n}', p.g.cols[this.coachColumn(this.step)][0].n));
+        }
+        const a = p.byId[(p.g.cols[this.coachColumn(this.step)] || [{}])[0].id]; if (a) this.ui.hand(a.px + a.size * .20, a.py - a.size * .30); else this.ui.hand();
+        return;
+      }
       if (this.i === 1 && !this.s.known.seats && !busy && p.g.seats.length) { this.s.known.seats = 1; this.save(); this.ui.tip(this.ui.t('seats'), 6500); }
       if (busy || (this.taps >= 2 && this.idle < 5) || (this.i === 1 && this.idle < 7)) { this.ui.hand(); return; }
       const c = this.goodColumn(), a = c >= 0 && p.byId[p.g.cols[c][0].id]; if (a) this.ui.hand(a.px + a.size * .20, a.py - a.size * .30); else this.ui.hand();
     }
+    /* the three taps of the first mosaic: lay (0), wait on a star (1), open places for the one who waits (2). Returns a column or -1 */
+    coachColumn(step) {
+      const g = this.play.g, fits = f => (g.open[f.c] || []).length, cols = g.cols.map((c, i) => i).filter(i => g.canTap(i));
+      if (step === 1) return cols.filter(i => !fits(g.cols[i][0]) && !g.seats.length).sort((a, b) => g.cols[b][0].n - g.cols[a][0].n)[0] ?? -1;
+      if (step === 2) return cols.find(i => { if (!g.seats.length || !fits(g.cols[i][0])) return false; const t = g.clone(), log = [], who = g.seats.map(f => f.id); t.tap(i, log); return log.some(q => who.includes(q[0].id)); }) ?? -1;
+      return this.goodColumn();
+    }
+    /* the very first mosaic of a new player: only the game itself, no words and no extras */
+    novice() { return this.mode === 'level' && this.i === 0 && this.s.lv === 0; }
     /* the next move of the hidden winning game when it is still possible */
     goodColumn() {
       const g = this.play.g; for (const id of this.now.puzzle.order) { const c = g.cols.findIndex(q => q[0] && q[0].id === id); if (c >= 0) return g.canTap(c) ? c : this.play.advice(); if (g.cols.some(q => q.some(f => f.id === id))) break; }

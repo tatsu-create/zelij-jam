@@ -118,6 +118,8 @@
       /* beside, under or over the light, never on it */
       const top = this.app.inTop + 66, low = H - h - this.app.inBot - 14; let y = low;
       if (box) { const under = box[1] + box[3] + 14, over = box[1] - h - 14; if (side && box[2] > W * .6) y = low; else if (side) y = Math.max(top, Math.min(low, box[1] + box[3] / 2 - h / 2)); else y = under <= low ? Math.min(low, under) : over >= top ? over : box[1] + box[3] / 2 > H / 2 ? top : low; if (side) { b.style.width = Math.min(340, W * .39) + 'px'; b.style.margin = '0'; b.style.right = 'auto'; b.style.left = box[0] + box[2] / 2 > W / 2 ? '12px' : W - Math.min(340, W * .39) - 12 + 'px'; } }
+      /* a tap is expected: the mosaic has to stay in sight, so the bubble goes under the fennec, or in the sky on a small screen */
+      if (o.act && box) { y = box[1] + box[3] + 8 <= low ? low : top; if (side) { b.style.left = 'auto'; b.style.right = '12px'; y = H - b.offsetHeight - this.app.inBot - 10; } }
       b.style.top = y + 'px'; this.app.sound('voice', 'fennec', 'y');
       return new Promise(done => { this.talkDone = done; const k = n.querySelector('.skip'); if (k) k.onclick = e => { e.stopPropagation(); this.app.sound('tap'); this.endLesson('skip'); }; const t0 = performance.now(); if (!o.act) n.onclick = () => { if (performance.now() - t0 > 180) { this.app.sound('tap'); this.endLesson('next'); } }; });
     }

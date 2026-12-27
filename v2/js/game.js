@@ -125,7 +125,7 @@
       this.glow[i] = 1; const at = this.at(a, .8); this.s.halo(at, COLORS[a.c], 2.6, .45); this.s.spark(at, [COLORS[a.c], '#FFFFFF'], 8, 4.5, .15, .5);
       this.h.sound('hopthing', a.c); this.show(a.c); this.h.word(a.c, a.px, a.py - a.size * 1.75, a.word);
       if (a.clay) { a.clay = false; a.word = false; a.flash = 1; this.s.spark(this.at(a, .8), [COLORS[a.c], '#FFFFFF'], 10, 4, .16, .5); }
-      this.schedule(log);
+      this.schedule(log); if (!log.length) this.h.waits(a);
       const waiting = this.g.seats.length;
       /* moves in a row that leave nobody behind */
       if (log.length && waiting <= before) { const k = ++this.streak; if (k >= 3) this.later(this.lastLand(), () => this.celebrate(k)); } else this.streak = 0;
@@ -264,7 +264,8 @@
           if (a.late > 0) { a.late -= dt; continue; }
           const q = this.spot(a.col, a.row), d = Math.hypot(q.x - a.px, q.y - a.py);
           a.px += (q.x - a.px) * k; a.py += (q.y - a.py) * k; a.size += (q.size - a.size) * k;
-          a.lift = Math.min(d * .5, this.fs * .28) + (a.call > 0 ? Math.abs(Math.sin(a.call * 12)) * this.fs * .22 : 0);
+          const eager = this.coach && !this.calm && !a.row && this.state === 'play' && !a.clay && !this.events.length && this.g.awake(a.f) && (this.g.open[a.c] || []).length;      /* first levels: those who can lay a tile now hop on the spot */
+          a.lift = Math.min(d * .5, this.fs * .28) + (eager ? Math.pow(Math.abs(Math.sin(this.now * 3.4)), 1.4) * this.fs * .20 : 0) + (a.call > 0 ? Math.abs(Math.sin(a.call * 12)) * this.fs * .22 : 0);
         } else if (a.state === 'hop') {
           a.t += dt / HOP; const t = Math.min(1, a.t), q = this.seatSpot(a.seat);
           a.px = lerp(a.x0, q.x, t); a.py = lerp(a.y0, q.y, t); a.size = lerp(a.s0, this.fs, t); a.lift = this.fs * 1.5 * 4 * t * (1 - t) + this.fs * .12 * t;
@@ -291,7 +292,7 @@
         const wait = a.state === 'seat' && this.now - a.since > 1 && a.n > 0;
         const breathe = Math.sin(this.now * (asleep ? 1.6 : 3) + a.phase * 9) * (asleep ? .03 : .014);
         list.push({
-          pulse: 1 + (a.pulse || 0) * .28,
+          pulse: 1 + (a.pulse || 0) * .42,
           px: a.px + (a.shakeT > 0 ? Math.sin(a.shakeT * 60) * this.fs * .09 * a.shakeT * 2.4 : 0), py: a.py, size: a.size * (a.state === 'seat' && a.load ? lerp(.84, 1, a.n / a.load) : 1), lift: a.lift, color: a.c, clay: a.clay, n: a.n, phase: a.phase,
           word: a.clay && head, sleep: asleep ? Math.max(1, a.f.wake - this.landed) : 0,
           dim: a.state === 'queue' ? clamp((a.row - .2) * .5, 0, .85) : 0, droop: sad && a.state === 'seat' ? 1 : wait ? .45 : asleep ? .7 : a.kick * -.25,

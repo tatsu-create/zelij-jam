@@ -57,6 +57,8 @@
     pieces.forEach((q, id) => {
       const loc = q.p.map(v => [v[0] - q.c[0], v[1] - q.c[1]]), O = safeInset(loc, GAP), I = safeInset(O, sunken ? .012 : BEV), n = O.length;
       const e = { aC: q.c, aId: id };
+      /* an empty place: aE = [1 on the rim, how far the middle is from the edge] */
+      const inr = 2 * Math.abs(P.area(loc)) / loc.reduce((t, v, i) => { const w = loc[(i + 1) % loc.length]; return t + Math.hypot(w[0] - v[0], w[1] - v[1]); }, 0); if (sunken) e.aE = [1, inr];
       const z0 = sunken ? .001 : H - .02, z1 = sunken ? -.022 : H, up = sunken ? .55 : .42;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n, a = O[i], b = O[j], c = I[j], d = I[i];
@@ -69,10 +71,20 @@
           m.idx.push(E, F, G, E, G, K);
         }
       }
-      const base = I.map(v => m.v(v[0], v[1], z1, 0, 0, 1, e));
-      triangles(I).forEach(t => m.idx.push(base[t[0]], base[t[1]], base[t[2]]));
+      let F = I;
+      if (sunken) {
+        F = safeInset(I, Math.min(.030, inr * .30));
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n, a = I[i], b = I[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
+          const A = m.v(a[0], a[1], z1, nx, ny, 1, e), B = m.v(b[0], b[1], z1, nx, ny, 1, e), C = m.v(F[j][0], F[j][1], z1, nx, ny, 1, e), D = m.v(F[i][0], F[i][1], z1, nx, ny, 1, e);
+          m.idx.push(A, B, C, A, C, D);
+        }
+        e.aE = [0, inr];
+      }
+      const base = F.map(v => m.v(v[0], v[1], z1, 0, 0, 1, e));
+      triangles(F).forEach(t => m.idx.push(base[t[0]], base[t[1]], base[t[2]]));
     });
-    return m.build({ aC: 2, aId: 1 });
+    return m.build({ aC: 2, aId: 1, aE: 2 });
   }
 
   const starShape = (R, k, n = 8, o = 0) => { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const a = o + i * Math.PI / n, r = i % 2 ? R * k : R; i ? s.lineTo(r * Math.cos(a), r * Math.sin(a)) : s.moveTo(r, 0); } s.closePath(); return s; };
@@ -83,6 +95,9 @@
   const TILE_VS = `
     precision highp float;
     attribute vec2 aC; attribute float aId;
+    #ifdef SLOT
+    attribute vec2 aE; varying vec2 vE;
+    #endif
     uniform highp sampler2D uS; uniform float uT;
     varying vec3 vN, vP, vCol; varying vec2 vQ; varying float vGlow, vRnd;
     mat3 rot(vec3 r){ vec3 c=cos(r), s=sin(r);
@@ -92,6 +107,9 @@
       int i=int(aId+.5);
       vec4 a=texelFetch(uS,ivec2(i,0),0), b=texelFetch(uS,ivec2(i,1),0), c=texelFetch(uS,ivec2(i,2),0);
       vRnd=h1(aId+1.);
+      #ifdef SLOT
+      vE=aE;
+      #endif
       vec3 tilt=vec3((h1(aId+3.)-.5)*.13,(h1(aId+7.)-.5)*.13,0.);
       mat3 R=rot(b.xyz);
       vec3 p=R*(position*a.w)+vec3(aC,0.)+a.xyz;
@@ -118,20 +136,23 @@
       col=mix(col,vec3(1.,.98,.9),clamp(vGlow,0.,1.)*.8);
       gl_FragColor=vec4(col*uDim,1.);
     }`;
+  /* an empty place is a grey hollow, never the colour of a tile: a small dot tells what will come;
+     when it can be filled now, a thick rim of its colour blinks around it */
   const SLOT_FS = `
     precision highp float;
     uniform float uT; uniform vec3 uPlaster;
-    varying vec3 vN, vP, vCol; varying vec2 vQ; varying float vGlow, vRnd;
+    varying vec3 vN, vP, vCol; varying vec2 vQ, vE; varying float vGlow, vRnd;
     void main(){
       vec3 N=normalize(vN), L=normalize(vec3(-.55,.85,.95));
-      float d=max(dot(N,L),0.);
-      float beat=.5+.5*sin(uT*4.2-length(vP.xy)*3.);
-      float k=mix(.36,.60+.22*beat,vGlow);
-      float lum=dot(vCol,vec3(.3,.59,.11));
-      vec3 tone=mix(uPlaster,vCol,k*(lum>.9?.75:1.));
-      tone=mix(tone,tone*.94,step(.9,lum)*(1.-vGlow));
-      tone+=vec3(1.)*vGlow*beat*.05;
-      gl_FragColor=vec4(tone*(.70+.42*d),1.);
+      float beat=.5+.5*sin(uT*5.);
+      vec3 hole=mix(uPlaster,vec3(.40,.38,.46),.62);
+      float side=dot(N.xy,normalize(L.xy));                 /* the wall near the light throws its shadow inside */
+      vec3 c=hole*(1.+(side<0.?side*.62:side*.30));
+      float R=min(.050,vE.y*.42), dotc=1.-smoothstep(R*.82,R,length(vQ));
+      c=mix(c,vCol,dotc*(1.-vE.x)*(1.-vGlow)*.92);
+      vec3 rim=mix(vCol,vec3(1.),beat*.38), mid=mix(hole*.94,vCol,.16+.34*beat);
+      c=mix(c,mix(mid,rim,vE.x),vGlow);
+      gl_FragColor=vec4(c,1.);
     }`;
   const TOY_VS = `
     precision highp float;
@@ -358,7 +379,7 @@
       });
       this.uSweep = { value: -9 }; this.uDim = { value: 1 };
       const tm = new T.ShaderMaterial({ vertexShader: TILE_VS, fragmentShader: TILE_FS, uniforms: { uS: { value: this.tex }, uT: this.uT, uSweep: this.uSweep, uDim: this.uDim } });
-      const sm = new T.ShaderMaterial({ vertexShader: TILE_VS, fragmentShader: SLOT_FS, uniforms: { uS: { value: this.slotTex }, uT: this.uT, uPlaster: { value: new T.Vector3(...rgb(look.plaster || '#EADFCB')) } } });
+      const sm = new T.ShaderMaterial({ defines: { SLOT: 1 }, vertexShader: TILE_VS, fragmentShader: SLOT_FS, uniforms: { uS: { value: this.slotTex }, uT: this.uT, uPlaster: { value: new T.Vector3(...rgb(look.plaster || '#EADFCB')) } } });
       this.tiles = new T.Mesh(mosaicGeometry(pattern.pieces, false), tm); this.slots = new T.Mesh(mosaicGeometry(pattern.pieces, true), sm);
       this.tiles.frustumCulled = this.slots.frustumCulled = false; this.tiles.renderOrder = 3; this.slots.renderOrder = 2;
       /* back plate and frame */
