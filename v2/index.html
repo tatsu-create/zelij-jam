@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zelij Jam 2: Annaba to Biskra</title>
+<meta name="description" content="Tap everything, rebuild the mosaics, discover Algeria. Ten cities, from Annaba to Biskra.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5A4B9C">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zelij Jam 2">
+<meta property="og:title" content="Zelij Jam 2: Annaba to Biskra">
+<meta property="og:description" content="Tap everything, rebuild the mosaics, discover Algeria. Ten cities, from Annaba to Biskra.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tatsu-create.github.io/zelij-jam/v2/">
+<meta property="og:image" content="https://tatsu-create.github.io/zelij-jam/v2/icons/icon-512.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+  <div id="sky" aria-hidden="true"></div>
+  <canvas id="gl" role="application" aria-label="Zelij Jam. Tap the first object of a line, or press keys 1 to 5."></canvas>
+  <div id="fx" aria-live="off"></div>
+  <header id="hud" hidden>
+    <button class="round" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M7 5h3.400v14H7zM13.600 5H17v14h-3.400z" fill="currentColor"/></svg></button>
+    <div class="prog"><p id="lv"></p><div class="bar"><i id="fill"></i></div></div>
+    <span class="pill purse"><b>0</b><svg viewBox="0 0 24 24" class="date" aria-hidden="true"><ellipse cx="12" cy="13" rx="6.400" ry="9" fill="#A94F17" transform="rotate(24 12 13)"/><ellipse cx="11" cy="12.200" rx="5.200" ry="7.800" fill="#CF7327" transform="rotate(24 11 12.200)"/><ellipse cx="9.600" cy="9.800" rx="1.600" ry="3.400" fill="#FFD08A" transform="rotate(24 9.600 9.800)"/></svg></span>
+  </header>
+  <nav id="helps" hidden aria-label="Help"></nav>
+  <section id="map" class="screen" hidden aria-label="Map"></section>
+  <div id="over"></div>
+  <div id="boot">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20H80V80H20Z" fill="#2563EB"/><path d="M50 7.600L92.400 50L50 92.400L7.600 50Z" fill="#2563EB"/><path d="M29 29H71V71H29Z" fill="#fff"/><path d="M50 20.300L79.700 50L50 79.700L20.300 50Z" fill="#fff"/><path d="M36 36H64V64H36Z" fill="#FFC021"/><path d="M50 30.200L69.800 50L50 69.800L30.200 50Z" fill="#FFC021"/></svg>
+    <h1>Zelij Jam</h1>
+    <p>Cutting the tiles</p>
+    <div class="bar"><i id="load"></i></div>
+  </div>
+</main>
+<noscript>Zelij Jam needs JavaScript to run.</noscript>
+<script>
+/* loads the files one after the other and moves the bar for real */
+(function () {
+  var files = ['lib/three.min.js', 'js/geo.js', 'js/pictures.js', 'js/patterns.js', 'js/levels.js', 'js/stops.js', 'js/content.js', 'js/guide.js', 'js/art.js', 'js/world.js', 'js/places.js', 'js/audio.js', 'js/scene.js', 'js/game.js', 'js/ui.js', 'js/main.js'];
+  var note = document.querySelector('#boot p'), fill = document.getElementById('load'), all = files.length + 2, done = 0;
+  var step = function () { fill.style.width = Math.round(++done / all * 100) + '%'; };
+  note.textContent = { fr: 'On taille les carreaux', es: 'Cortando los azulejos', de: 'Die Fliesen werden geschnitten', it: 'Tagliamo le piastrelle' }[(navigator.language || '').slice(0, 2)] || note.textContent;
+  function begin(kept) {
+    var i = 0;
+    (function next() {
+      if (i === files.length) {
+        window.ZStart(step, kept);
+        return;
+      }
+      var s = document.createElement('script'); s.src = files[i++]; s.onload = function () { step(); next(); };
+      s.onerror = function () { note.textContent = 'A file is missing: ' + s.src.split('/').pop() + '. Reload the page.'; };
+      document.body.appendChild(s);
+    })();
+  }
+  begin({});
+})();
+</script>
+<script src="js/web.js"></script>
+</body>
+</html>

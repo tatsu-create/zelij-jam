@@ -1,0 +1,33 @@
+{
+  "name": "Zelij Jam 1: Algiers to Djanet",
+  "short_name": "Zelij Jam 1",
+  "description": "Tap the fennecs, rebuild the mosaics, discover Algeria from Algiers to the Sahara.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4FB9EC",
+  "theme_color": "#4FB9EC",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

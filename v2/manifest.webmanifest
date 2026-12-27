@@ -1,0 +1,33 @@
+{
+  "name": "Zelij Jam 2: Annaba to Biskra",
+  "short_name": "Zelij Jam 2",
+  "description": "Tap everything, rebuild the mosaics, discover Algeria. Ten cities, from Annaba to Biskra.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5A4B9C",
+  "theme_color": "#5A4B9C",
+  "categories": [
+    "games",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/mask-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

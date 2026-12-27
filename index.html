@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zelij Jam</title>
+<meta name="description" content="Two journeys through Algeria: rebuild the mosaics, meet the fennecs, learn a few words.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5A4B9C">
+<meta property="og:title" content="Zelij Jam">
+<meta property="og:description" content="Two journeys through Algeria: rebuild the mosaics, meet the fennecs, learn a few words.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tatsu-create.github.io/zelij-jam/">
+<meta property="og:image" content="https://tatsu-create.github.io/zelij-jam/v2/icons/icon-512.png">
+<link rel="icon" type="image/png" href="v2/icons/icon-192.png">
+<style>
+@font-face { font-family: Baloo; src: url(v2/fonts/baloo-latin.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100svh; font: 500 17px/1.4 Baloo, system-ui, sans-serif; color: #1F2350; background: linear-gradient(#5A4B9C, #E8776A 55%, #FFC98B) fixed; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+main { width: 100%; max-width: 720px; }
+h1 { font-size: 46px; font-weight: 800; line-height: 1; color: #fff; text-align: center; }
+.sub { color: #fff; text-align: center; margin: 8px auto 22px; text-wrap: balance; font-size: 18px; }
+.two { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.two a { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 26px; background: #FFFBF2; color: inherit; text-decoration: none; box-shadow: 0 6px 0 rgba(60, 30, 80, .28); transition: transform .12s, box-shadow .12s; }
+.two a:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(60, 30, 80, .28); }
+.two a:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.two img { width: 92px; height: 92px; border-radius: 22px; flex: none; }
+.two b { display: block; font-size: 23px; font-weight: 800; line-height: 1.15; }
+.two span { display: block; line-height: 1.3; }
+.how { margin-top: 18px; padding: 14px 18px; border-radius: 22px; background: rgba(255, 251, 242, .9); }
+.how b { font-weight: 800; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Zelij Jam</h1>
+  <p class="sub" data-t="sub">Two journeys through Algeria. Which one first?</p>
+  <div class="two">
+    <a href="v1/"><img src="v1/icons/icon-192.png" alt="" width="92" height="92"><span><b>Zelij Jam 1</b><span data-t="one">Algiers to Djanet, 30 levels</span></span></a>
+    <a href="v2/"><img src="v2/icons/icon-192.png" alt="" width="92" height="92"><span><b>Zelij Jam 2</b><span data-t="two">Annaba to Biskra, 50 levels</span></span></a>
+  </div>
+  <div class="how"><p><b data-t="how">Put a game on your home screen</b></p><p data-t="ios">iPhone: open the game in Safari, then Share, then Add to Home Screen.</p><p data-t="and">Android: open the game in Chrome, then the ⋮ menu, then Install or Add to Home screen.</p></div>
+</main>
+<script>
+(function () {
+  var T = {
+    fr: { sub: 'Deux voyages en Algérie. Lequel d’abord ?', one: 'D’Alger à Djanet, 30 niveaux', two: 'D’Annaba à Biskra, 50 niveaux', how: 'Mets un jeu sur ton écran d’accueil', ios: 'iPhone : ouvre le jeu dans Safari, puis Partager, puis Sur l’écran d’accueil.', and: 'Android : ouvre le jeu dans Chrome, puis le menu ⋮, puis Installer ou Ajouter à l’écran d’accueil.' },
+    es: { sub: 'Dos viajes por Argelia. ¿Cuál primero?', one: 'De Argel a Djanet, 30 niveles', two: 'De Annaba a Biskra, 50 niveles', how: 'Pon un juego en tu pantalla de inicio', ios: 'iPhone: abre el juego en Safari, luego Compartir y Añadir a pantalla de inicio.', and: 'Android: abre el juego en Chrome, luego el menú ⋮ e Instalar o Añadir a pantalla de inicio.' },
+    de: { sub: 'Zwei Reisen durch Algerien. Welche zuerst?', one: 'Von Algier nach Djanet, 30 Level', two: 'Von Annaba nach Biskra, 50 Level', how: 'Leg ein Spiel auf deinen Startbildschirm', ios: 'iPhone: Öffne das Spiel in Safari, dann Teilen, dann Zum Home-Bildschirm.', and: 'Android: Öffne das Spiel in Chrome, dann das Menü ⋮, dann Installieren oder Zum Startbildschirm hinzufügen.' },
+    it: { sub: 'Due viaggi in Algeria. Quale per primo?', one: 'Da Algeri a Djanet, 30 livelli', two: 'Da Annaba a Biskra, 50 livelli', how: 'Metti un gioco nella schermata Home', ios: 'iPhone: apri il gioco in Safari, poi Condividi, poi Aggiungi alla schermata Home.', and: 'Android: apri il gioco in Chrome, poi il menu ⋮, poi Installa o Aggiungi a schermata Home.' }
+  }, l = (navigator.language || 'en').slice(0, 2).toLowerCase(), t = T[l]; if (!t) return;
+  document.documentElement.lang = l; document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t[n.dataset.t]; });
+})();
+</script>
+</body>
+</html>
