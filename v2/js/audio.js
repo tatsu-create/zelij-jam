@@ -138,12 +138,13 @@ case 'fennec': { const p = 700 * Math.pow(2, (SCALE[(FEN[c] || 0) + 1] || 0) / 1
       if (t) this.tune(t);
       else { const swell = () => { if (this.ctx.state === 'running') { const n = this.ctx.currentTime, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain(); s.buffer = this.noise; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(260, n); f.frequency.linearRampToValueAtTime(900, n + 2.2); f.frequency.linearRampToValueAtTime(240, n + 5.5); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(.09, n + 2.2); g.gain.linearRampToValueAtTime(.0001, n + 5.6); s.connect(f); f.connect(g); g.connect(this.mus); s.start(n); s.stop(n + 5.7); } }; swell(); this.timer = setInterval(swell, 4300); }
     }
+    decode(data) { return new Promise((ok, no) => { const p = this.ctx.decodeAudioData(data, ok, no); if (p && p.catch) p.catch(no); }); }      /* older iPhones only know the two functions */
     /* loops inside the file without a gap; from a folder on disk, where reading a file is refused, a plain player does it */
     async tune(t) {
       const stop = this.stop, live = () => this.playing && this.stop === stop && this.tracks[stop] === t && !this.src;
       try {
         if (location.protocol === 'file:') throw 0; this.bufs = this.bufs || {};
-        const b = this.bufs[t.src] || (this.bufs[t.src] = await this.ctx.decodeAudioData(await (await fetch(t.src)).arrayBuffer())); const old = Object.keys(this.bufs); if (old.length > 2) delete this.bufs[old.find(k => k !== t.src)]; if (!live()) return;      /* a decoded track weighs some 24 MB: two are kept */
+        const b = this.bufs[t.src] || (this.bufs[t.src] = await this.decode(await (await fetch(t.src)).arrayBuffer())); const old = Object.keys(this.bufs); if (old.length > 2) delete this.bufs[old.find(k => k !== t.src)]; if (!live()) return;      /* a decoded track weighs some 24 MB: two are kept */
         const s = this.src = this.ctx.createBufferSource(), g = this.ctx.createGain(), n = this.ctx.currentTime; s.buffer = b; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + t.len; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(t.volume, n + 1.5); s.connect(g); g.connect(this.mus); s.start(n, .1);
       } catch (e) {
         if (!live()) return; if (!this.el || this.el.dataset.s !== t.src) { this.el = new root.Audio(t.src); this.el.dataset.s = t.src; this.el.loop = true; this.el.volume = t.volume * .8; } this.el.play().catch(() => { this.playing = false; });
