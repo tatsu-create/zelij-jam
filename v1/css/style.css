@@ -238,5 +238,7 @@ svg { display: block; }
 /* first screen: the languages */
 .tongues { display: grid; gap: 9px; margin-top: 14px; } .tongues .btn { width: 100%; min-height: 54px; font-size: 19px; }
 @media (max-height: 500px) { .tongues { grid-template-columns: 1fr 1fr; } }
+.langs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; } .langs button { grid-column: span 2; min-height: 46px; border-radius: 14px; background: var(--mist); font-weight: 800; font-size: 16px; } .langs button:nth-child(n+4) { grid-column: span 3; } .langs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.postcard .hey { max-width: calc(100% - 126px); }
 
 #bShare.copied { background: #2FAE7B; color: #fff; }

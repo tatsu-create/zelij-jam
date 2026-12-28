@@ -10,6 +10,7 @@
   const starTile = (fill, edge, shine) => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${A.starPts(50, 53, 46, .79, 8)}" fill="${edge}"/><path d="${A.starPts(50, 48, 46, .79, 8)}" fill="${fill}"/>${shine ? `<path d="${A.starPts(50, 48, 36, .79, 8)}" fill="#fff" opacity=".18"/>` : ''}</svg>`;
   const HAND = '<svg viewBox="0 0 72 72" aria-hidden="true"><path d="M22 9c4-1.600 7.600.6 8.800 4.300l5 14.600 13.600 3.800c7.200 2.100 11 7.300 10.200 14.700l-1.200 9.800c-.7 5.600-4 9.300-9.500 10.300l-8.300 1.500c-5.500 1-9.600-.6-12.800-5L15.600 46.600c-2.200-3-1.700-6.500 1-8.300 2.500-1.600 5.500-1.100 7.900 1.300l1.900 1.900L17.600 17c-1.300-3.700.4-6.600 4.400-8z" fill="#fff" stroke="#1B2559" stroke-width="4" stroke-linejoin="round"/><path d="M37 41v9M46 42.500v9" stroke="#1B2559" stroke-width="3.400" stroke-linecap="round"/></svg>';
 
+  const NAMES = { en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch', it: 'Italiano' };
   class UI {
     constructor(app) { this.app = app; this.lang = 'en'; this.fx = $('#fx'); this.over = $('#over'); this.tipEl = null; }
 
@@ -67,7 +68,7 @@
 
     /* the very first screen: one tap on a language; the one of the phone comes in colour */
     tongue() {
-      const names = { en: 'English', fr: 'Français' }, ask = this.say({ en: 'Choose your language', fr: 'Choisis ta langue' });
+      const names = NAMES, ask = this.say({ en: 'Choose your language', fr: 'Choisis ta langue', es: 'Elige tu idioma', de: 'Wähle deine Sprache', it: 'Scegli la tua lingua' });
       return this.choice(this.open('dark mid', `<h2 class="center">${C.SAY.marhba.lat}</h2><p class="center">${ask}</p><div class="tongues">${Object.keys(names).map(l => `<button class="btn ${this.lang === l ? '' : 'soft'}" data-go="${l}" lang="${l}">${names[l]}</button>`).join('')}</div>`, ask));
     }
 
@@ -149,7 +150,7 @@
       return this.choice(s);
     }
     settings() {
-      const s = this.wire(this.open('dark mid', `<h2 class="center">${this.t('settings')}</h2>${this.toggles()}<div class="opt"><span>${this.t('language')}</span><div class="seg"><button data-lang="en" aria-pressed="${this.lang === 'en'}" lang="en">EN</button><button data-lang="fr" aria-pressed="${this.lang === 'fr'}" lang="fr">FR</button></div></div>
+      const s = this.wire(this.open('dark mid', `<h2 class="center">${this.t('settings')}</h2>${this.toggles()}<div class="langs" role="group" aria-label="${this.t('language')}">${C.LANGS.map(l => `<button data-lang="${l}" aria-pressed="${this.lang === l}" lang="${l}">${NAMES[l]}</button>`).join('')}</div>
         <button class="btn wide" data-go="ok">${this.t('done')}</button><p class="small center">${this.t('credits')}</p><button class="btn text" data-go="reset">${this.t('reset')}</button>`, this.t('settings')));
       s.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { this.app.setLang(b.dataset.lang); this.app.openSettings(); }; });
       return this.choice(s);

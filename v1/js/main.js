@@ -14,8 +14,8 @@
       this.run = 0; this.screen = ''; this.paused = false; this.medals = {}; this.patterns = {};
       this.audio = new window.ZAudio.Audio(); this.audio.on = this.s.sound; this.audio.musicOn = this.s.music;
       this.ui = new window.ZUI(this);
-      const guess = (navigator.languages && navigator.languages[0] || navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en';
-      this.setLang(this.s.lang || guess, true);
+      const guess = (navigator.languages && navigator.languages[0] || navigator.language || 'en').slice(0, 2).toLowerCase();
+      this.setLang(this.s.lang || (C.LANGS.includes(guess) ? guess : 'en'), true);
       this.calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
     save() { try { localStorage.setItem(KEY, JSON.stringify(this.s)); } catch (e) { /* private mode: the game simply forgets */ } }

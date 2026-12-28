@@ -47,7 +47,7 @@
   var files = ['lib/three.min.js', 'js/geo.js', 'js/pictures.js', 'js/patterns.js', 'js/levels.js', 'js/content.js', 'js/art.js', 'js/audio.js', 'js/scene.js', 'js/game.js', 'js/ui.js', 'js/main.js'];
   var note = document.querySelector('#boot p'), fill = document.getElementById('load'), all = files.length + 2, done = 0;
   var step = function () { fill.style.width = Math.round(++done / all * 100) + '%'; };
-  if ((navigator.language || '').slice(0, 2) === 'fr') note.textContent = 'On taille les carreaux';
+  note.textContent = { fr: 'On taille les carreaux', es: 'Cortando los azulejos', de: 'Die Fliesen werden geschnitten', it: 'Tagliamo le piastrelle' }[(navigator.language || '').slice(0, 2)] || note.textContent;
   function begin(kept) {
     var i = 0;
     (function next() {
