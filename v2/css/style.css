@@ -367,4 +367,8 @@ button.sticker { padding: 0; } button.sticker:active { transform: scale(.95); }
 @keyframes pick { 50% { transform: scale(1.06); } }
 #sky.calm .glint { display: none; }
 
+/* first screen: the languages */
+.tongues { display: grid; gap: 9px; margin-top: 14px; } .tongues .btn { width: 100%; min-height: 54px; font-size: 19px; }
+@media (max-height: 500px) { .tongues { grid-template-columns: 1fr 1fr; } }
+
 #bShare.copied { background: #2FAE7B; color: #fff; }

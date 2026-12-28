@@ -136,6 +136,12 @@
     /* resolves with the data-go of the button pressed */
     choice(s) { return new Promise(done => { s.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { this.app.sound('tap'); done(b.dataset.go); }; }); }); }
 
+    /* the very first screen: one tap on a language; the one of the phone comes in colour */
+    tongue() {
+      const names = { en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch', it: 'Italiano' }, ask = this.say({ en: 'Choose your language', fr: 'Choisis ta langue', es: 'Elige tu idioma', de: 'Wähle deine Sprache', it: 'Scegli la tua lingua' });
+      return this.choice(this.open('dark mid', `<h2 class="center">${C.SAY.marhba.lat}</h2><p class="center">${ask}</p><div class="tongues">${Object.keys(names).map(l => `<button class="btn ${this.lang === l ? '' : 'soft'}" data-go="${l}" lang="${l}">${names[l]}</button>`).join('')}</div>`, ask));
+    }
+
     art(card, secret) {
       const st = C.STOPS[card.stop];
       return `<div class="art${secret ? ' secret' : ''}" style="${sky(st)}">${A.card(card.id)}</div>`;

@@ -235,4 +235,8 @@ svg { display: block; }
 @media (min-width: 620px) { .veil:not(.mid) .sheet { border-radius: 30px; margin-bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; } .word, .cheer, .gain { animation: still 1.4s forwards !important; } @keyframes still { 0%, 90% { opacity: 1; } 100% { opacity: 0; } } }
 
+/* first screen: the languages */
+.tongues { display: grid; gap: 9px; margin-top: 14px; } .tongues .btn { width: 100%; min-height: 54px; font-size: 19px; }
+@media (max-height: 500px) { .tongues { grid-template-columns: 1fr 1fr; } }
+
 #bShare.copied { background: #2FAE7B; color: #fff; }

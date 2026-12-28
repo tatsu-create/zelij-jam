@@ -47,8 +47,13 @@
       document.addEventListener('visibilitychange', () => this.audio.hush(document.hidden));
       new ResizeObserver(() => this.resize()).observe($('#app'));
       this.resize(); this.last = performance.now(); requestAnimationFrame(t => this.frame(t));
-      if (this.s.lv === 0) { this.level(0, true); this.ui.arrival(0).then(() => { this.ui.close(); this.go(); }); } else this.openMap();
-      return true;
+      this.open(); return true;
+    }
+    /* the language is asked once, also to those who have played so far without choosing one */
+    async open() {
+      const first = this.s.lv === 0; if (first) this.level(0, true); else this.openMap();
+      if (!this.s.lang) { const was = this.ui.lang, l = await this.ui.tongue(); this.setLang(l); this.ui.close(); if (first && l !== was) this.level(0, true); }
+      if (first) { await this.ui.arrival(0); this.ui.close(); this.go(); }
     }
     hooks() {
       const ui = this.ui;
